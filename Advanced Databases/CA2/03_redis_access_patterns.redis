@@ -1,0 +1,345 @@
+# ============================================================
+# CMPU4003 Advanced Databases
+# CA2 Task B — Redis Access Patterns and Cluster Investigation
+# Student number: C23304331
+# Variant: A — Academic and Technical Events
+# ============================================================
+#
+## INSTRUCTIONS
+# Complete ONLY your allocated variant. Retain all headings, labels and explanation blocks.
+# Replace every TODO and placeholder with your own work. Do not submit example commands as answers.
+# Use your own student number in all working and investigation keys to avoid collisions.
+# Part 1 and Part 2 working keys must start with ca2:b:a:
+# Design Part 1 keys so required multi-key operations work in Redis Cluster.
+# Use distinct investigation keys in Part 3; initial keys must occupy different slots.
+# Different hash slots do not necessarily belong to different primary nodes.
+# For revised keys, use a suitable shared hash tag to support the multi-key operation.
+# For CL12, retain the variant-specific distinct hash-tag structure, but add your
+# student number INSIDE each hash tag so the tags are unique to your submission.
+# Check actual slots and primary nodes; do not assume where keys are located.
+# Redis output and explanations must be written as comments beneath labels.
+# Deliberate CROSSSLOT errors in Part 3 should remain as executable commands.
+# Do not use FLUSHALL or FLUSHDB. Only reset your own assessment keys.
+# Commands should be reproducible when run in order.
+#
+
+# ============================================================
+# Part 1 — Redis Sets and Set Operations
+# A1 — Student Interests
+# ============================================================
+# Supplied data (student ID: interests):
+# 2101: AI, Databases, Cybersecurity, Cloud Computing
+# 2102: AI, Programming, Cloud Computing, Data Analytics
+# 2103: Databases, Cybersecurity, Programming, Data Analytics
+# Working Set key prefix: ca2:b:a:
+# Include your student number and choose keys that support multi-key Set operations.
+# Reset only your own working Set keys before creating the Sets.
+
+# SET1: Create all three student-interest Sets using the supplied data.
+DEL ca2:b:a:{C23304331}:interests:2101 ca2:b:a:{C23304331}:interests:2102 ca2:b:a:{C23304331}:interests:2103
+SADD ca2:b:a:{C23304331}:interests:2101 "AI" "Databases" "Cybersecurity" "Cloud Computing"
+SADD ca2:b:a:{C23304331}:interests:2102 "AI" "Programming" "Cloud Computing" "Data Analytics"
+SADD ca2:b:a:{C23304331}:interests:2103 "Databases" "Cybersecurity" "Programming" "Data Analytics"
+# Actual output:
+# -> Redirected to slot [6963] located at host.docker.internal:7002, (integer) 0
+# (integer) 4
+# (integer) 4
+# (integer) 4
+
+# SET2: Check whether student 2102 follows Databases.
+SISMEMBER ca2:b:a:{C23304331}:interests:2102 "Databases"
+# Actual output: (integer) 0 student 2102 does not follow Databases.
+
+# SET3: Retrieve the interests shared by students 2101 and 2103.
+SINTER ca2:b:a:{C23304331}:interests:2101 ca2:b:a:{C23304331}:interests:2103
+# Actual output: 
+# 1) "Databases"
+# 2) "Cybersecurity"
+
+# SET4: Retrieve the interests followed by student 2102 but not student 2101.
+SDIFF ca2:b:a:{C23304331}:interests:2102 ca2:b:a:{C23304331}:interests:2101
+# Actual output:
+# 1) "Programming"
+# 2) "Data Analytics"
+
+# SET5: Retrieve the interests shared by all three students.
+SINTER ca2:b:a:{C23304331}:interests:2101 ca2:b:a:{C23304331}:interests:2102 ca2:b:a:{C23304331}:interests:2103
+# Actual output: (empty array)
+
+# Required Explanation — Set Design and Access Patterns (75–100 words)
+# Explain why Redis Sets are appropriate for student interests.
+# Refer to your actual key design, operations and observed results.
+# Address unique values, membership testing, intersection/difference/union as relevant.
+# Compare Sets with one alternative Redis data structure.
+# EXPLANATION: 
+# Redis Sets are appropriate for student interests because each interest is only stored once with no duplicates. 
+# SISMEMBER answers yes or no instantly like in SET2 where it returned 0 which means the student 2102 doesn't follow Databases.
+# {C23304331} put all three Sets in slot 6963 so multi-key commands work in the cluster. If we don't have this, we would get CROSSSLOT errors like in CL4.
+# In SET3, SINTER showed that the students 2101 and 2103 both followed Databases and Cybersecurity.
+# In SET4 SDIFF showed the interests 2102 follows that 2101 doesn't follow which are Programming and Data Analytics.
+# In SET5 we used SINTER on all three students and saw they were empty since no interest was shared by all three of the students.
+# In comparison to a List, a Redis Set works better since a List can allow duplocates and checking memberships would mean we would need to scan the whole list.
+# If interests were stored as Lists, Redis wouldn't be able to find shared or missing interests in one command from content like you can in SINTER/SDIFF.
+
+# ============================================================
+# Part 2 — Redis Sorted Sets and Ranking Operations
+# A2 — Technical Event Rankings
+# ============================================================
+# Event ID: initial score
+# 301: 180
+# 302: 325
+# 303: 140
+# 304: 275
+# 305: 210
+# 306: 95
+# Use a distinct Sorted Set key with prefix ca2:b:a: and your student number.
+# Initialise/reset only your own ranking key so rerunning does not compound score updates.
+
+# RANK1: Store all six events with the supplied initial scores (initialise/reset first).
+DEL ca2:b:a:C23304331:event:popularity
+ZADD ca2:b:a:C23304331:event:popularity 180 event:301 325 event:302 140 event:303 275 event:304 210 event:305 95 event:306
+# Actual output: 
+# -> Redirected to slot [12434] located at host.docker.internal:7003 (integer) 0
+# (integer) 6
+
+# RANK2: Retrieve the four most popular events.
+ZREVRANGE ca2:b:a:C23304331:event:popularity 0 3 WITHSCORES
+# Actual output:
+# 1) "event:302"
+# 2) "325"
+# 3) "event:304"
+# 4) "275"
+# 5) "event:305"
+# 6) "210"
+# 7) "event:301"
+# 8) "180"
+
+# RANK3: Increase the score of event 303 by 200.
+ZINCRBY ca2:b:a:C23304331:event:popularity 200 event:303
+# Actual output: "340"
+
+# RANK4: Decrease the score of event 302 by 75.
+ZINCRBY ca2:b:a:C23304331:event:popularity -75 event:302
+# Actual output: "250"
+
+# RANK5: Retrieve the updated top four, including scores.
+ZREVRANGE ca2:b:a:C23304331:event:popularity 0 3 WITHSCORES
+# Actual output:
+# 1) "event:303"
+# 2) "340"
+# 3) "event:304"
+# 4) "275"
+# 5) "event:302"
+# 6) "250"
+# 7) "event:305"
+# 8) "210"
+
+# Required Explanation — Ranking Operations (50–75 words)
+# Explain why a Redis Sorted Set is suitable. Identify the creation, retrieval
+# and modification commands; refer to initial and updated rankings and scores.
+# Explain why a Redis List would be less suitable.
+# EXPLANATION:
+# A sorted Set is suitable for rankings because each event has a score and Redis automatically orders them so the top events are easy to read.
+# I used ZADD to create in RANK1 to add all 6 events with their starting scores. 
+# I then used ZREVRANGE...WITHSCORES to retrieve in RANK2 and RANK5 to retrieve the needed data to show the top 4 events with the highest first.
+# I used ZINCRBY in RANK3 and RANK4 to change to raise 303 by 200 and then lowered 302 by 75. 
+# At first 302 was 1st with 325 but after the changes 303 rose to 340 and was 1st while 302 dropped to 250 and fell to 3rd place.
+# A List isn't ideal as it keeps position but not score so we would need to manually re-sort after every change.
+
+# ============================================================
+# Part 3 — Redis Cluster Key Design and Investigation
+# A3 — Redis Cluster Investigation
+# ============================================================
+# IMPORTANT: Keep Part 3 keys separate from Part 1 keys.
+# Initial example key structures (DO NOT USE THESE EXACT KEYS):
+# student:2101:interests
+# student:2102:interests
+# student:2103:interests
+# Incorporate YOUR student number into the initial key names.
+# Verify that the initial keys occupy different hash slots before CL4.
+# CL4 must attempt the specified multi-key operation using the initial keys.
+# Keep the actual error and the command in the submitted file.
+
+# Part 3.1 — Initial Key Design
+
+# CL1: Create three new student-interest Sets using your unique initial key names and supplied data.
+SADD student:2101:C23304331:interests "AI" "Databases" "Cybersecurity" "Cloud Computing"
+SADD student:2102:C23304331:interests "AI" "Programming" "Cloud Computing" "Data Analytics"
+SADD student:2103:C23304331:interests "Databases" "Cybersecurity" "Programming" "Data Analytics"
+# Actual output:
+# (integer) 4  (on host.docker.internal:7003)
+# -> Redirected to slot [4719] located at host.docker.internal:7001, (integer) 4
+# (integer) 4  (on host.docker.internal:7001)
+
+# CL2: Use CLUSTER KEYSLOT to identify the hash slot for each initial key.
+CLUSTER KEYSLOT student:2101:C23304331:interests
+CLUSTER KEYSLOT student:2102:C23304331:interests
+CLUSTER KEYSLOT student:2103:C23304331:interests
+# Actual output:
+# (integer) 15444
+# (integer) 4719
+# (integer) 1945
+
+# CL3: Record the three slot values and determine whether they belong to the same slot.
+# Slot for first key: 15444
+# Slot for second key: 4719
+# Slot for third key: 1945
+# Conclusion: Redis hashes the entire key name and they have no shared hash tag so the three keys are in different hash slots: 15444, 4719 and 1945.
+
+# CL4: Attempt to retrieve shared interests of students 2101 and 2103 using one multi-key Set operation on initial keys.
+SINTER student:2101:C23304331:interests student:2103:C23304331:interests
+# Actual output: (error) CROSSSLOT Keys in request don't hash to the same slot
+
+# CL5: Record the actual result or error from CL4 and explain it using CL2 slots.
+# Actual result/error: (error) CROSSSLOT Keys in request don't hash to the same slot
+# Explanation: Redis returned CROSSSLOT because the 2101 key is in slot 15444 and the 2103 key is in slot 1945 and SINTER needs all the keys to be in the same hash slot.
+
+# Part 3.2 — Revised Key Design
+# Create NEW keys with a suitable Redis Cluster hash-tag convention.
+# Do not overwrite or rename the original investigation keys.
+
+# CL6: Create the revised Sets with a suitable shared hash tag.
+SADD student:{C23304331-cluster}:2101:interests "AI" "Databases" "Cybersecurity" "Cloud Computing"
+SADD student:{C23304331-cluster}:2102:interests "AI" "Programming" "Cloud Computing" "Data Analytics"
+SADD student:{C23304331-cluster}:2103:interests "Databases" "Cybersecurity" "Programming" "Data Analytics"
+# Actual output:
+# -> Redirected to slot [14992] located at host.docker.internal:7003 (integer) 4
+# (integer) 4
+# (integer) 4
+
+# CL7: Verify the hash slot of each revised key using CLUSTER KEYSLOT.
+CLUSTER KEYSLOT student:{C23304331-cluster}:2101:interests
+CLUSTER KEYSLOT student:{C23304331-cluster}:2102:interests
+CLUSTER KEYSLOT student:{C23304331-cluster}:2103:interests
+# Actual output:
+# (integer) 14992
+# (integer) 14992
+# (integer) 14992
+
+# CL8: Execute the same shared-interest operation for students 2101 and 2103 using revised keys.
+SINTER student:{C23304331-cluster}:2101:interests student:{C23304331-cluster}:2103:interests
+# Actual output:
+# 1) "Databases"
+# 2) "Cybersecurity"
+
+# CL9: Record and interpret the result of CL8.
+# Actual output: 1) "Databases" 2) "Cybersecurity"
+# Interpretation: This works now while CL4 failed because the keys share the hash tag in the slot 14992 and this fixes the CROSSSLOT problem.
+
+
+# Part 3.3 — Cluster Distribution
+
+# CL10: Use CLUSTER SLOTS to inspect the slot-to-node mapping.
+CLUSTER SLOTS
+# Actual output:
+# 1) 1) (integer) 0
+#    2) (integer) 5460
+#    3) 1) "host.docker.internal"
+#       2) (integer) 7001
+#       3) "6badb840f92bbffb0fcd730a472db7291b5cea05"
+#       4) (empty array)
+# 2) 1) (integer) 5461
+#    2) (integer) 10922
+#    3) 1) "host.docker.internal"
+#       2) (integer) 7002
+#       3) "ad3c9677674c60688770dfac6270d2453bec872e"
+#       4) (empty array)
+# 3) 1) (integer) 10923
+#    2) (integer) 16383
+#    3) 1) "host.docker.internal"
+#       2) (integer) 7003
+#       3) "518491cba3e2d2aac15930aadfa58712200736d7"
+#       4) (empty array)
+
+# CL11: Identify the primary node responsible for the revised keys' slot.
+# Revised slot: 14992
+# Primary node (ID/address): 518491cba3e2d2aac15930aadfa58712200736d7 
+# Evidence from CL10: slot 14992 falls in range 10923-16383, which CLUSTER SLOTS assigns to host.docker.internal:7003
+
+# CL12: Create two additional distribution keys with simple test values.
+SET cluster:{academic-a-C23304331}:test "test value a"
+SET cluster:{academic-b-C23304331}:test "test value b"
+CLUSTER KEYSLOT cluster:{academic-a-C23304331}:test
+CLUSTER KEYSLOT cluster:{academic-b-C23304331}:test
+# Actual key-creation/slot outputs:
+# -> Redirected to slot [2744] located at host.docker.internal:7001, OK
+# -> Redirected to slot [12866] located at host.docker.internal:7003, OK
+# (integer) 2744
+# (integer) 12866
+
+# CL13: Determine which primary node owns each additional key's slot.
+# Record actual slots and corresponding primary nodes; explain whether
+# the two keys are assigned to the same or different primary nodes.
+# First key slot: 2744
+# First primary node: host.docker.internal:7001 (6badb840f92bbffb0fcd730a472db7291b5cea05)
+# Second key slot: 12866
+# Second primary node: host.docker.internal:7003 (518491cba3e2d2aac15930aadfa58712200736d7)
+# Evidence/interpretation: The 2 keys are on different nodes because their different hash tags gave different slots which are 2744 and 12866 and CL10 shows that the slot 2744 belongs to host.docker.internal:7001 while slot 12866 belongs to host.docker.internal:7003.
+# Just because they're in different slots doesn't mean they have different nodes. In CL2 slots 4719 and 1945 were both in the range 0-5460 so both keys were on host.docker.internal:7001.
+
+# Required Explanation — Cluster Behaviour and Key Design (150–200 words)
+# Explain initial multi-key behaviour; how the revised design changes slot
+# allocation; why shared hash tags share a slot; slot distribution across
+# primary nodes; one advantage and one disadvantage of colocation.
+# Support your explanation with actual slots, commands, errors and node evidence.
+# EXPLANATION: 
+# In the initial design, the CL1 keys fall into slots 15444, 4719 and 1945 so SINTER returned CROSSSLOT in CL4 because SINTER needs all keys in the same slot and the keys 2101 and 2103 were in different slots.
+# To improve this design, the tag {C23304331-cluster} put all three keys in slot 14992 in CL7 so CL8 returned Databases and Cybersecurity as answers.
+# The tag works because Redis only hashes the text inside { } so the keys with the same tag always go in the same slot.
+# In CL10, 3 ranges are shown: 0–5460 -> 7001, 5461–10922 -> 7002, 10923–16383 -> 7003. The academic-a and academic-b slots ended in different nodes. academic-a, slot 2744, went to node 7001 and academic-b, slot 12866, went to node 7003 but slots 4719 and 1945 were both on 7001 so different slots doesn't always mean different nodes.
+# An advantage is that we can use multi-key operations like SINTER in CL8 but a disadvantage is that all the tagged keys are on node 7003 which can overload it and defeats the point of scaling to balance the load on other nodes.
+
+# ============================================================
+# Part 4 — Workload-Based Database Architecture Evaluation
+# A4 — Workload Evaluation
+# ============================================================
+# For EACH requirement recommend a Redis data structure/access pattern or
+# PostgreSQL operation, justify its suitability, and identify a relevant
+# consistency, integrity, scalability or performance consideration.
+# These are design recommendations; do not implement SQL for Part 4.
+
+# WORKLOAD1: Check whether a student follows Cloud Computing.
+# Recommendation: My recommendation is a Redis Set with SISMEMBER like I did in SET2
+# Justification: It answers yes or no by returning 1 or 0 straight away without going through the student's entire list.
+# Consideration: Redis holds a fast copy and the main store should be in Postgres so we would need to consider keeping both in sync.
+
+# WORKLOAD2: Retrieve the four most popular technical events.
+# Recommendation: My recommendation is a Redis Sorted Set with ZREVRANGE ca2:b:a:C23304331:event:popularity 0 3 WITHSCORES like I used in RANK2 and RANK5.
+# Justification: The top 4 events come back directly with no sorting since events are already sorted by score.
+# Consideration: The performance is fast even when there are a lot of events but the whole ranking is one key so it sits on just one node 7003 where slot 12434 is.
+
+# WORKLOAD3: Support frequent updates to technical-event popularity rankings across the application.
+# Recommendation: My recommendation is a Redis Sorted Set with ZINCRBY like I used in RANK3 and RANK4: 
+# Justification: Redis automatically re ranks events when a command changes a score. In the results when 303's score rose from 140 to 340, it was automatiaclly reordered to 1st while 302 dropped from 1st to 3rd.
+# Consideration: When considering consistency, it's ok if Redis isn't on the same step as Postgres as popularity isn't exact and it just shouldn't be used in situations where exact numbers matter like an attendance record.
+
+# WORKLOAD4: Confirm a student's workshop registration while preventing duplicate registrations and ensuring event capacity is not exceeded.
+# Recommendation: My recommendation is to use PostgreSQL with a UNIQUE constraint on (student, event) and a transaction that locks the event row while checking capacity. We can use a SELECT...FOR UPDATE statement for this.
+# Justification: Duplicate registrations are prevented by the UNIQUE constraint and the lock and transaction will prevent two students taking the last place at the same time.
+# Consideration: In terms of inegrity, Redis has no constraints and can't change keys on different nodes together like in the CROSSSLOT error I got in CL4. Registrations are important data so we need to avoid issues like these.
+
+# Required Evaluation — Redis and PostgreSQL (200–250 words)
+# Write a SEPARATE evaluation; do not simply repeat WORKLOAD1–WORKLOAD4.
+# Evaluate whether Redis should be the primary database for all Campus Events data.
+# Discuss student interests, popularity rankings and score updates, Redis
+# Cluster distribution and multi-key operations, transactional registrations
+# and capacity constraints, and complementary roles of Redis and PostgreSQL.
+# Refer to actual implementation and cluster investigation evidence.
+# EVALUATION:
+# We shouldn't use Redis as the primary database for all of the Campus Events data because Redis doesn't have the capability to enforce constraints like UNIQUE or safely handle capacity transactions which is needed for registrations.
+# Redis Sets work well for students interest because SISMEMBER gives a yes or no instantly like in SET 2 which returned 0 for Databases. Each interest is only stored once so we avoid duplicates.
+# In a cluster, we can only use multi-key commands if the keys share a slot so we have to add the hash tag to put all three key slots in slot 6963. When we don't do this, we get the CROSSSLOT error like in CL4.
+# For popularity rankings, a Sorted Set suits frequent updates because Redis keeps the order of ranks automatically when a command updates a score. In RANK3 and RANK5 ZINCRBY raised event 303 from 140 to 340 which moves it to 1st.
+# The trade off for the cluster is that hash tags does fix the CROSSSLOT error but the cost is that all the revised keys end up in a single slot, like in the above work in CL7 and CL11 they end up in slot 14992, all on the same node 7003. 
+# This wouldn't be very ideal because all the work would be done on node 7003 while the other nodes are idle which defeats the point of spreading the load across the cluster.
+# When considering registrations, if there are a limited amount of places and two students register at the exact same moment, if we don't have a way of preventing this, we would have more registrations than the capacity.
+# To deal with this, we use a transaction and row lock using  SELECT...FOR UPDATE so that the 2nd student has to wait until the first student finished registering and can see that the event is full.
+# The UNIQUE constraint means that a single student isn't registering for an event multiple times.
+# This can't be done on Redis reliably especially across nodes.
+# Overall, Redis and PostgreSQL work best together where if you use Redis for fast and frequently updated data like students' interests and rankings and PostgreSQL for more official data like registrations and capacity.
+
+# ============================================================
+# END OF TASK B — VARIANT A
+# Check: SET1–SET5, RANK1–RANK5, CL1–CL13, WORKLOAD1–WORKLOAD4,
+# and all four required explanation/evaluation blocks completed.
+# ============================================================

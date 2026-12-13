@@ -1,0 +1,108 @@
+# ============================================================
+# CMPU4003 Advanced Databases
+# CA2 Task A — Document Data Modelling and Querying
+# Student number: C23304331
+# Variant: A
+# ============================================================
+# File to submit: 02_redis_documents.redis
+# Workload: Event Feedback and Evaluations
+# INSTRUCTIONS:
+# - Retain all section labels and replace TODOs with Redis commands or explanations.
+# - Run command lines individually in Redis Insight/redis-cli; comment lines are guidance.
+# - Create at least 12 RedisJSON documents corresponding to PostgreSQL JSONB documents.
+# - Each document uses key ca2:a:<document_id> and initially equivalent JSON.
+# - Use documents from at least 3 events and varied data suitable for two searches.
+# - Include ALL creation commands in this file; do not rely on external scripts.
+# - Do not include credentials or connection settings.
+
+# ============================================================
+# PART_3: REDISJSON DOCUMENTS AND OPERATIONS
+# ============================================================
+
+# REDIS_CREATE_1
+JSON.SET ca2:a:FB001 $ '{"event": "AI Careers Evening", "answers": {"Q01": {"value": 2, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": false, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Practical examples", "question_text": "Most useful aspect", "response_type": "text"}}, "comment": "Excellent session", "event_id": 1, "student_id": 1004, "feedback_id": "FB001", "submitted_on": "2026-11-01", "overall_rating": 5}'
+
+# REDIS_CREATE_2
+JSON.SET ca2:a:FB002 $ '{"event": "Introduction to PostgreSQL", "answers": {"Q01": {"value": 3, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Panel discussion", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 1, "question_text": "Presenter clarity", "response_type": "rating"}}, "comment": "Useful material", "event_id": 2, "student_id": 1007, "feedback_id": "FB002", "submitted_on": "2026-11-02", "overall_rating": 2}'
+
+# REDIS_CREATE_3
+JSON.SET ca2:a:FB003 $ '{"event": "Data Analytics Industry Panel", "answers": {"Q01": {"value": 4, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Hands-on tasks", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 2, "question_text": "Presenter clarity", "response_type": "rating"}, "Q05": {"value": "Hands-on tasks", "question_text": "Suggested improvements", "response_type": "text"}}, "comment": "Clear explanations", "event_id": 3, "student_id": 1010, "feedback_id": "FB003", "submitted_on": "2026-11-03", "overall_rating": 4}'
+
+# REDIS_CREATE_4
+JSON.SET ca2:a:FB004 $ '{"event": "Cybersecurity Workshop", "answers": {"Q01": {"value": 5, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": false, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "More time for questions", "question_text": "Most useful aspect", "response_type": "text"}}, "comment": "More examples requested", "event_id": 4, "student_id": 1013, "feedback_id": "FB004", "submitted_on": "2026-11-04", "overall_rating": 1}'
+
+# REDIS_CREATE_5
+JSON.SET ca2:a:FB005 $ '{"event": "Redis for Fast Data", "answers": {"Q01": {"value": 1, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Practical examples", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 4, "question_text": "Presenter clarity", "response_type": "rating"}}, "comment": "Good discussion", "event_id": 9, "student_id": 1013, "feedback_id": "FB005", "submitted_on": "2026-11-05", "overall_rating": 3}'
+
+# REDIS_CREATE_6
+JSON.SET ca2:a:FB006 $ '{"event": "Graduate Recruitment Fair", "answers": {"Q01": {"value": 2, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Panel discussion", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 5, "question_text": "Presenter clarity", "response_type": "rating"}, "Q05": {"value": "Panel discussion", "question_text": "Suggested improvements", "response_type": "text"}}, "comment": "Excellent session", "event_id": 10, "student_id": 1001, "feedback_id": "FB006", "submitted_on": "2026-11-06", "overall_rating": 4}'
+
+# REDIS_CREATE_7
+JSON.SET ca2:a:FB007 $ '{"event": "Technology Workshop 0001", "answers": {"Q01": {"value": 3, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": false, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Hands-on tasks", "question_text": "Most useful aspect", "response_type": "text"}}, "comment": "Useful material", "event_id": 10001, "student_id": 10091, "feedback_id": "FB007", "submitted_on": "2026-11-07", "overall_rating": 1}'
+
+# REDIS_CREATE_8
+JSON.SET ca2:a:FB008 $ '{"event": "Careers Seminar 0002", "answers": {"Q01": {"value": 4, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "More time for questions", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 2, "question_text": "Presenter clarity", "response_type": "rating"}}, "comment": "Clear explanations", "event_id": 10002, "student_id": 10128, "feedback_id": "FB008", "submitted_on": "2026-11-08", "overall_rating": 3}'
+
+# REDIS_CREATE_9
+JSON.SET ca2:a:FB009 $ '{"event": "Academic Skills Event 0003", "answers": {"Q01": {"value": 5, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Practical examples", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 3, "question_text": "Presenter clarity", "response_type": "rating"}, "Q05": {"value": "Practical examples", "question_text": "Suggested improvements", "response_type": "text"}}, "comment": "More examples requested", "event_id": 10003, "student_id": 10165, "feedback_id": "FB009", "submitted_on": "2026-11-09", "overall_rating": 5}'
+
+# REDIS_CREATE_10
+JSON.SET ca2:a:FB010 $ '{"event": "Student Social Event 0004", "answers": {"Q01": {"value": 1, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": false, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Panel discussion", "question_text": "Most useful aspect", "response_type": "text"}}, "comment": "Good discussion", "event_id": 10004, "student_id": 10202, "feedback_id": "FB010", "submitted_on": "2026-11-10", "overall_rating": 2}'
+
+# REDIS_CREATE_11
+JSON.SET ca2:a:FB011 $ '{"event": "Wellbeing Workshop 0005", "answers": {"Q01": {"value": 2, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "Hands-on tasks", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 5, "question_text": "Presenter clarity", "response_type": "rating"}}, "comment": "Excellent session", "event_id": 10005, "student_id": 10239, "feedback_id": "FB011", "submitted_on": "2026-11-11", "overall_rating": 3}'
+
+# REDIS_CREATE_12
+JSON.SET ca2:a:FB012 $ '{"event": "Sports Activity 0006", "answers": {"Q01": {"value": 3, "question_text": "Content quality", "response_type": "rating"}, "Q02": {"value": true, "question_text": "Would recommend", "response_type": "boolean"}, "Q03": {"value": "More time for questions", "question_text": "Most useful aspect", "response_type": "text"}, "Q04": {"value": 1, "question_text": "Presenter clarity", "response_type": "rating"}, "Q05": {"value": "More time for questions", "question_text": "Suggested improvements", "response_type": "text"}}, "comment": "Useful material", "event_id": 10006, "student_id": 10276, "feedback_id": "FB012", "submitted_on": "2026-11-12", "overall_rating": 5}'
+
+# REDIS_GET
+JSON.GET ca2:a:FB002 $.answers.Q04.value
+# Result: "[1]"
+
+# REDIS_UPDATE
+JSON.SET ca2:a:FB002 $.answers.Q04.value 3
+# Result: "OK"
+
+# REDIS_VERIFY
+JSON.GET ca2:a:FB002 $.answers.Q04.value
+# Result: "[3]"
+
+# REDIS_OPERATIONS_EXPLANATION
+# ANSWER:
+# The 12 documents, FB001 to FB012, use keys like ca2:a:FB001 and have the same JSON as the PostgreSQL documents when they're first created before OP4 and OP5.
+# The GET command used the JSONPath $.answers.Q04.value and it reaches FB002's nested Presenter clarity rating and returned [1] as an array.
+# The UPDATE command used JSON.SET on that path and it changed that value to 3.
+# The VERIFY command repeated the JSON.GET and that returned [3].
+
+# ============================================================
+# PART_3: REDIS SEARCH
+# ============================================================
+
+# REDIS_INDEX_CREATE
+FT.CREATE idx:ca2_feedback ON JSON PREFIX 1 ca2:a: SCHEMA $.overall_rating AS overall_rating NUMERIC $.answers.Q01.value AS content_quality NUMERIC
+# Result: "OK"
+
+# REDIS_SEARCH1
+FT.SEARCH idx:ca2_feedback '@overall_rating:[4 5]'
+# Result: 5 matches: FB001, FB003, FB006, FB009, FB012. overall_rating 4-5. other 7 documents excluded.
+
+# REDIS_SEARCH2
+FT.SEARCH idx:ca2_feedback '@overall_rating:[4 5] @content_quality:[4 5]'
+# Result: 2 matches: FB003, FB009. FB001, FB006, FB012 are excluded. content_quality 2, 2, 3.
+
+# REDIS_INDEX_EVALUATION
+# ANSWER:
+# I indexed overall_rating and content_quality as NUMERIC because the ratings can't be compared as numbers if they are text values. This allows the range searches like [4 5].
+# Search1 found all the documents where the feedback showed they had an overall rating of 4-5. SEARCH1 returned 5 documents.
+# Search2 found all the documents where the feedback showed they had an overall rating of 4-5 and content quality also 4-5. SEARCH2 returned 2 documents.
+# To find a specific document, JSON.GET needs the key for that document while FT.SEARCH can find documents from their content without needing the key itself.
+# Trade off: Only the fields that were indexed can be searched so Q04 cannot be searched though indexing more fields would add memory and update cost.
+
+# DESIGN_EVALUATION
+# ANSWER:
+# Advantage of RedisJSON for feedback: Only one key e.g. ca2:a:FB002 with JSON.GET is needed to fetch a whole feedback submission including all its answers with no joins.
+# The whole document doesn't have to be rewritten because JSON.SET changed only FB002's Q04 from 1 to 3 through its path.
+# Limitation of RedisJSON for feedback: The work between Redis and Postgres isn't in sync. The answer to FB001's Q01 is still 2 but in Postgres the answer is 3 and Q06 only exists in Postgres. Redis also has no foreign keys to link to the event and student tables.
+# Complementary store: All 50 records, relationships and constraints are stored in Postgres as the main store while Redis holds fast copies of the specified documents.
+
+# END_OF_REDIS_SUBMISSION
